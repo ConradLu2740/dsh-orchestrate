@@ -1,0 +1,6 @@
+id: architecture-options
+name: 架构选型探索
+description: 并行探索多个技术方案/架构方向
+usage: 适合"对比方案 A/B/C"类任务（M2 可用 orchestrate_explore）
+taskTemplate: |
+  深度探索方案 {option}：实现路径、依赖成本、优缺点、风险、适用规模。产出：方案评估报告。

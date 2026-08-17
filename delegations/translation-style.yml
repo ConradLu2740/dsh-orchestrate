@@ -1,0 +1,6 @@
+id: translation-style
+name: 多风格改写
+description: 并行按不同风格/视角改写同一内容
+usage: 适合"用不同风格改写这篇文章"类任务
+taskTemplate: |
+  将目标内容按 {style} 风格改写：保留原意，调整语气/结构/用词。产出：改写结果 + 改动说明。

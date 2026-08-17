@@ -1,0 +1,6 @@
+id: research-compare
+name: 多文档调研对比
+description: 调研多份资料/方案并横向对比
+usage: 适合"调研 A、B、C 并对比利弊"类任务；每个子任务负责一个调研对象
+taskTemplate: |
+  调研 {item}：覆盖背景、核心机制、优缺点、适用场景。产出：结论摘要、关键发现、未决问题。

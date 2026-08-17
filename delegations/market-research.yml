@@ -1,0 +1,6 @@
+id: market-research
+name: 市场调研
+description: 并行调研多个市场/渠道/用户群
+usage: 适合"调研这几个市场"类任务
+taskTemplate: |
+  调研 {market}：规模、趋势、竞争格局、进入门槛、关键玩家。产出：调研摘要与要点。

@@ -1,0 +1,6 @@
+id: api-doc-summarize
+name: 多 API 文档总结
+description: 并行总结多份 API/SDK 文档
+usage: 适合"总结这几个接口的用法"类任务
+taskTemplate: |
+  总结 {doc} 的 API：核心接口、参数、返回值、典型用法、注意事项。产出：可检索的摘要。

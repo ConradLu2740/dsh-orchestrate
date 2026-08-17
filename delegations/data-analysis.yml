@@ -1,0 +1,6 @@
+id: data-analysis
+name: 多数据源分析
+description: 并行分析多个数据源/数据集并汇总结论
+usage: 适合"分析这几个数据集"类任务
+taskTemplate: |
+  分析数据源 {source}：数据形态、质量、关键统计、异常与趋势。产出：分析摘要、关键发现。

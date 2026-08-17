@@ -1,0 +1,6 @@
+id: competitor-analysis
+name: 竞品分析
+description: 并行分析多个竞品的功能/定位/优劣势
+usage: 适合"分析竞品 X、Y、Z"类任务
+taskTemplate: |
+  分析竞品 {competitor}：产品定位、核心功能、目标用户、差异化优势、劣势与风险。产出：结构化摘要。

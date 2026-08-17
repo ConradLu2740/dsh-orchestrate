@@ -1,0 +1,6 @@
+id: code-review-multi
+name: 多模块代码审查
+description: 并行审查多个模块的代码质量与风险
+usage: 适合"审查 src/module-a、module-b"类任务；每个子任务审查一个模块（只读）
+taskTemplate: |
+  只读审查 {module} 的代码：找出正确性风险、边界情况、可维护性问题。产出：问题清单（严重度分级）、改进建议。
