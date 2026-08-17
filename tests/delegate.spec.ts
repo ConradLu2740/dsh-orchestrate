@@ -162,6 +162,44 @@ describe('orchestrate_delegate（M1）', () => {
     expect(aborted.length).toBeGreaterThanOrEqual(1)
   })
 
+  it('any 模式：全部失败时返回失败汇总，不永久等待', async () => {
+    const provider = new ScriptedProvider('scripted', {
+      0: { stopReason: 'error' },
+      1: { stopReason: 'refusal' },
+    })
+    const ctx = await setup(provider)
+    const pending = callDelegate(ctx, {
+      tasks: ['error', 'refusal'],
+      converge: { mode: 'any', minCompleted: 1, timeoutMs: 1000 },
+    })
+    const result = await Promise.race([
+      pending,
+      new Promise<'timeout'>(resolve => setTimeout(() => resolve('timeout'), 200)),
+    ])
+    expect(result).not.toBe('timeout')
+    if (result === 'timeout' || result.isError) throw new Error('any failure should settle')
+    const value = result.value as unknown as DelegateResult
+    expect(value.okCount).toBe(0)
+    expect(value.failedCount).toBe(2)
+    expect(value.timedOut).toBe(false)
+    expect(value.earlyStopped).toBe(false)
+  })
+
+  it('any 模式：超时且零成功时返回超时汇总，不永久等待', async () => {
+    const provider = new ScriptedProvider('scripted', {}, { delayMs: 40, stopReason: 'completed' })
+    const ctx = await setup(provider)
+    const result = await callDelegate(ctx, {
+      tasks: ['slow-0', 'slow-1'],
+      converge: { mode: 'any', minCompleted: 1, timeoutMs: 10 },
+    })
+    if (result.isError) throw new Error('delegate should not error')
+    const value = result.value as unknown as DelegateResult
+    expect(value.okCount).toBe(0)
+    expect(value.failedCount).toBe(2)
+    expect(value.timedOut).toBe(true)
+    expect(value.earlyStopped).toBe(false)
+  })
+
   it('父级取消：exec.signal abort 时取消传播到在途子会话（不泄漏成本）', async () => {
     const provider = new ScriptedProvider('scripted', {}, { reply: 'ok', stopReason: 'completed', delayMs: 500 })
     const ctx = await setup(provider)

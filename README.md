@@ -27,14 +27,19 @@
 ## 安装
 
 ```sh
-# 需要官方 subagent 能力族（dsh-subagent + dsh-subagent-spawn-in-process）
-dsh plugin --profile demo add .
+# 从当前 checkout 安装；provider 版本必须与宿主 DSH 匹配
+# 0.1.0-rc.6 是本项目当前验证过的组合
+dsh plugin --profile demo add \
+  @deepseek-ai/dsh-subagent-spawn-in-process@0.1.0-rc.6 .
 
-# 从 npm 安装已发布的 0.3.0
-dsh plugin --profile demo add dsh-orchestrate@0.3.0
+# 从 npm 安装同一组合
+dsh plugin --profile demo add \
+  @deepseek-ai/dsh-subagent-spawn-in-process@0.1.0-rc.6 \
+  dsh-orchestrate@0.3.1
 ```
 
-插件默认使用 `spawn` provider；可通过配置 `provider` 切换（如 `fork`/`acp`）。
+插件默认使用 `spawn` provider；官方 provider 必须由 DSH profile 单独安装，且版本要与宿主 DSH 匹配。
+本仓库当前验证组合是 `0.1.0-rc.6`；`fork`/`acp` 需要用户自行安装并验证对应 provider。
 
 ## 使用
 
@@ -88,7 +93,7 @@ Agent 会主动调用 `orchestrate_delegate`，返回：
   子 Agent 的 prompt 里完全没有该段（2026-08-16 落地）。
 - **只读**：依赖官方部署 sandbox 默认 `read-only`（若部署改为 workspace-write，子 Agent 将继承写权限）。
 - **失败语义**：子会话失败（error/refusal/max-tokens）标记为 failed，partial output 保留；
-  `retryFailed` 只重试非中止类失败。
+  `retryFailed` 只重试非中止类失败；`mode=any` 在成功数不足但所有任务已结束时返回失败汇总，不会永久等待。
 - **成本控制**：`converge.timeoutMs` 超时中止在途子会话；`maxTokens` 软预算（按输出长度
   估算 token，超限中止余下子会话，估算值返回在 `costTokens`）；任务数上限 20。
 - **取消**：用户/模型取消当前回合时，在途子会话一并中止（父级信号接入）。
@@ -126,7 +131,7 @@ Agent 会主动调用 `orchestrate_delegate`，返回：
 
 ## 评测（collab 套件）
 
-**Collab real 扩展集（2026-08-17）**：27 条任务的全量运行与分批复测显示，显式应编排任务 11/12（91.7%），隐式自主编排 1/5（20.0%），应编排合计 12/17（70.6%），对照任务 0/10 误触发。这个结果与 Spike C 的 10/10（100%）应编排触发率分别保留：前者覆盖更宽、含隐式自主场景，后者是精心设计的明确任务基线。详细报告见 `dsh-plugin-analysis/07-collab-real-评测报告.md`。
+**Collab real 扩展集（2026-08-17）**：开发期间的 27 条任务全量运行与分批复测显示，显式应编排任务 11/12（91.7%），隐式自主编排 1/5（20.0%），应编排合计 12/17（70.6%），对照任务 0/10 误触发。该评测数据来自宿主项目开发环境，不随 standalone 仓库或 npm 包发布。
 
 ## Roadmap
 
@@ -134,6 +139,7 @@ Agent 会主动调用 `orchestrate_delegate`，返回：
 - [x] M2：`review` / `explore` / persona / per-run 模型（30 测试）
 - [x] M3：模板参数化、后台化（`converge`）、决策注入方案 C、collab 套件、Spike C（54 + 37 测试）
 - [x] `0.3.0`：首次公开发布到 npm；entry 使用命名导出并在 release build 中禁用 workspace path aliases
+- [x] `0.3.1`：修复 `mode=any` 零成功时的收敛挂起；standalone 文档、CI、LICENSE 与发布元数据同步
 - [ ] UI 卡片
 
 ## Development

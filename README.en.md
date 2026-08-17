@@ -21,14 +21,18 @@ A third-party plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deeps
 ## Install
 
 ```sh
-# requires the official subagent capability family (dsh-subagent + dsh-subagent-spawn-in-process)
-dsh plugin --profile demo add .
+# install from this checkout; the provider version must match the DSH host
+# 0.1.0-rc.6 is the combination verified by this repository
+dsh plugin --profile demo add \
+  @deepseek-ai/dsh-subagent-spawn-in-process@0.1.0-rc.6 .
 
-# install the public 0.3.0 release from npm
-dsh plugin --profile demo add dsh-orchestrate@0.3.0
+# install the same combination from npm
+dsh plugin --profile demo add \
+  @deepseek-ai/dsh-subagent-spawn-in-process@0.1.0-rc.6 \
+  dsh-orchestrate@0.3.1
 ```
 
-Uses the `spawn` provider by default; switch with the `provider` config (e.g. `fork` / `acp`).
+Uses the `spawn` provider by default. The official provider must be installed in the DSH profile separately and must match the DSH host version. This repository verifies `0.1.0-rc.6`; `fork` and `acp` require separate provider installation and validation.
 
 ## Usage
 
@@ -79,7 +83,7 @@ Sub-agents accept `role` (an `orchestrate_delegate` parameter; review/explore fi
 - **Recursion guard**: every child auto-hides `orchestrate_*` tools (one visibility, verified in Spike B) and requests carry `maxDepth=1`; the depth cap still applies if toolFilter is downgraded.
 - **Decision prompt (plan C)**: the `orchestration:policy` section is filtered by `delegationDepth` — visible only to the root agent; children never see it (landed 2026-08-16).
 - **Read-only**: relies on the official deployment sandbox default (`read-only`); if the deployment is `workspace-write`, children inherit write access.
-- **Failure semantics**: child failures (`error`/`refusal`/`max-tokens`) are marked `failed` with partial output preserved; `retryFailed` retries only non-abort failures.
+- **Failure semantics**: child failures (`error`/`refusal`/`max-tokens`) are marked `failed` with partial output preserved; `retryFailed` retries only non-abort failures; `mode=any` returns a failed digest when all tasks settle without enough successes instead of waiting forever.
 - **Cost control**: `converge.timeoutMs` aborts in-flight children on timeout; `maxTokens` is a soft budget (output-length estimate; over-limit aborts remaining children, estimate returned in `costTokens`); up to 20 tasks.
 - **Cancellation**: cancelling the parent turn aborts in-flight children (parent signal wired in).
 
@@ -113,7 +117,7 @@ Call orchestrate_delegate with template=code-review-multi, templateArgs={ module
 
 ## Benchmark (collab suite)
 
-**Collab real extension set (2026-08-17)**: a full 27-task run plus batched retests measured 11/12 (91.7%) on explicit should-orchestrate tasks, 1/5 (20.0%) on implicit autonomous tasks, 12/17 (70.6%) overall, and 0/10 false positives on controls. These results are kept separate from Spike C's 10/10 (100%) explicit-task baseline: the extension set is broader and includes implicit autonomy. See `dsh-plugin-analysis/07-collab-real-评测报告.md` for methodology and limitations.
+**Collab real extension set (2026-08-17)**: development-time runs over 27 tasks and batched retests measured 11/12 (91.7%) on explicit should-orchestrate tasks, 1/5 (20.0%) on implicit autonomous tasks, 12/17 (70.6%) overall, and 0/10 false positives on controls. These benchmark results came from the host project's development environment and are not included in this standalone repository or npm package.
 
 ## Roadmap
 
@@ -121,6 +125,7 @@ Call orchestrate_delegate with template=code-review-multi, templateArgs={ module
 - [x] M2: `review` / `explore` / personas / per-run model (30 tests)
 - [x] M3: template parameterization, backgrounding (`converge`), decision prompt plan C, collab suite, Spike C (54 + 37 tests)
 - [x] `0.3.0`: first public npm release; named entry exports and release builds without workspace path aliases
+- [x] `0.3.1`: fix `mode=any` zero-success convergence hangs; synchronize standalone docs, CI, LICENSE, and package metadata
 - [ ] UI cards
 
 ## Development

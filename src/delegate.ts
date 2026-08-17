@@ -248,21 +248,27 @@ export async function runDelegation(
     const minCompleted = Math.max(options.minCompleted ?? 1, 1)
     let okCount = 0
     await new Promise<void>((resolve) => {
+      let settled = 0
       const check = (): void => {
-        if (controller.signal.aborted) return
         if (okCount >= minCompleted) {
           earlyStopped = true
           controller.abort()
           resolve()
+          return
         }
+        // Failure, timeout, parent cancellation, and budget aborts must all
+        // release the convergence wait; the final allSettled below still
+        // waits for child cleanup before producing the digest.
+        if (controller.signal.aborted || settled >= started.length) resolve()
       }
-      for (const p of started) {
-        p.then(() => {
-          // 需要精确统计当前 ok 数：直接从 children 读
-          okCount = children.filter(c => c.state === 'ok').length
-          check()
-        }, check)
+      const observe = (): void => {
+        settled++
+        // 需要精确统计当前 ok 数：直接从 children 读
+        okCount = children.filter(c => c.state === 'ok').length
+        check()
       }
+      for (const p of started) p.then(observe, observe)
+      check()
     })
   } else {
     await Promise.allSettled(started)
